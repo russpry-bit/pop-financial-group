@@ -351,6 +351,24 @@ footer a{color:var(--gold2)}
 
     var btn=document.getElementById('quote-submit');
     btn.disabled=true; btn.textContent='Sending…';
+    // HighLevel bridge: set to the Inbound Webhook trigger URL from the
+    // "POP Quote Intake to HighLevel" workflow. Empty = Formspree only.
+    var GHL_WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/XG1Yxr0lLOQGiiZtVLJG/webhook-trigger/89e5654e-030a-480c-9460-b33de9d6c544';
+    if(GHL_WEBHOOK_URL){
+      var payload={};
+      new FormData(form).forEach(function(v,k){
+        if(k==='_gotcha'||k==='_subject') return;
+        if(payload[k]!==undefined){ payload[k]=[].concat(payload[k],v); }
+        else payload[k]=v;
+      });
+      payload.full_name=payload.name||'';
+      payload.source='pop-quote-intake';
+      payload.page_url=window.location.href;
+      payload.submitted_at=new Date().toISOString();
+      // text/plain avoids CORS preflight; HighLevel parses JSON body.
+      fetch(GHL_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
+        .catch(function(){ /* Formspree remains the fallback record */ });
+    }
     fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
       .then(function(r){
         if(!r.ok) throw new Error('send failed');
