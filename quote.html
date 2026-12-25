@@ -367,7 +367,7 @@ footer a{color:var(--gold2)}
       payload.submitted_at=new Date().toISOString();
       var qs=new URLSearchParams();
       Object.keys(payload).forEach(function(k){ qs.append(k,[].concat(payload[k]).join(',')); });
-      fetch(GHL_WEBHOOK_URL+'?'+qs.toString(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload),keepalive:true})
+      fetch(GHL_WEBHOOK_URL+'?'+qs.toString(),{method:'GET',keepalive:true})
         .catch(function(){ /* Formspree remains the fallback record */ });
     }
     fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
