@@ -365,8 +365,9 @@ footer a{color:var(--gold2)}
       payload.source='pop-quote-intake';
       payload.page_url=window.location.href;
       payload.submitted_at=new Date().toISOString();
-      // text/plain avoids CORS preflight; HighLevel parses JSON body.
-      fetch(GHL_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
+      var qs=new URLSearchParams();
+      Object.keys(payload).forEach(function(k){ qs.append(k,[].concat(payload[k]).join(',')); });
+      fetch(GHL_WEBHOOK_URL+'?'+qs.toString(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload),keepalive:true})
         .catch(function(){ /* Formspree remains the fallback record */ });
     }
     fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
